@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Cửa Hàng Giày Dép</title>
+    <!-- Font Awesome 6 - Icon mạng xã hội & icon chung -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- CSS tùy chỉnh -->
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- ==================== HEADER ==================== -->
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <i class="fa-solid fa-shoe-prints"></i>
+                <span>Giày</span> Dép Store
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <i class="fa-solid fa-phone"></i> 1900 1234
+                <i class="fa-solid fa-envelope"></i> support@giaydepstore.vn
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu điều hướng chính -->
+    <nav class="main-nav">
+        <ul class="nav-container">
+            <!-- KHU VỰC KHÁCH HÀNG -->
+            <li><a asp-controller="Home" asp-action="Index" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+            <li><a asp-controller="ShoppingCart" asp-action="Index" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "ShoppingCart" ? "active" : "")"><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng <span id="cart-count" class="cart-badge" style="display:none;">0</span></a></li>
+            <li><a asp-controller="Home" asp-action="Index"><i class="fa-solid fa-bag-shopping"></i> Cửa hàng</a></li>
+            <li><a href="#lien-he"><i class="fa-solid fa-address-book"></i> Liên hệ</a></li>
+            <!-- PHÂN CÁCH -->
+            <li class="nav-separator"></li>
+            <!-- KHU VỰC TÀI KHOẢN -->
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <li class="nav-user-info">
+                    <span style="color: #fff; font-weight: 600;">
+                        <i class="fa-solid fa-circle-user"></i> @User.Identity.Name
+                    </span>
+                </li>
+                <li class="nav-user-logout">
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-logout-nav">
+                            <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                        </button>
+                    </form>
+                </li>
+            }
+            else
+            {
+                <li class="nav-user-login">
+                    <a asp-controller="Account" asp-action="Login" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["Action"]?.ToString() == "Login" ? "active" : "")">
+                        <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+                    </a>
+                </li>
+                <li class="nav-user-register">
+                    <a asp-controller="Account" asp-action="Register" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["Action"]?.ToString() == "Register" ? "active" : "")">
+                        <i class="fa-solid fa-user-plus"></i> Đăng ký
+                    </a>
+                </li>
+            }
+            <!-- PHÂN CÁCH -->
+            <li class="nav-separator"></li>
+            <!-- KHU VỰC QUẢN LÝ (ADMIN) -->
+            <li class="nav-admin"><a asp-controller="Product" asp-action="Index" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Product" ? "active" : "")"><i class="fa-solid fa-gear"></i> QL Sản phẩm<span class="nav-admin-badge">Admin</span></a></li>
+            <li class="nav-admin"><a asp-controller="Category" asp-action="Index" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Category" ? "active" : "")"><i class="fa-solid fa-tags"></i> QL Danh mục</a></li>
+        </ul>
+    </nav>
+
+    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+    <main class="page-container">
+        @RenderBody()
+    </main>
+
+    <!-- ==================== FOOTER 3 CỘT (trên desktop) ==================== -->
+    <footer id="lien-he">
+        <div class="footer-grid">
+            <!-- Cột 1: Thông tin cửa hàng -->
+            <div class="footer-col">
+                <h4>Giày Dép Store</h4>
+                <ul>
+                    <li><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Huệ, Quận 1, TP.HCM</li>
+                    <li><i class="fa-solid fa-phone"></i> 1900 1234</li>
+                    <li><i class="fa-solid fa-envelope"></i> support@giaydepstore.vn</li>
+                    <li><i class="fa-solid fa-clock"></i> 8:00 - 21:00 (T2-CN)</li>
+                </ul>
+            </div>
+
+            <!-- Cột 2: Chính sách -->
+            <div class="footer-col">
+                <h4>Chính sách</h4>
+                <ul>
+                    <li><a href="#">Chính sách đổi trả</a></li>
+                    <li><a href="#">Chính sách bảo hành</a></li>
+                    <li><a href="#">Chính sách vận chuyển</a></li>
+                    <li><a href="#">Điều khoản sử dụng</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 3: Hỗ trợ khách hàng -->
+            <div class="footer-col">
+                <h4>Hỗ trợ</h4>
+                <ul>
+                    <li><a href="#">Hướng dẫn mua hàng</a></li>
+                    <li><a href="#">Hướng dẫn chọn size</a></li>
+                    <li><a href="#">Câu hỏi thường gặp</a></li>
+                    <li><a href="#">Góp ý - Khiếu nại</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Giày Dép Store. Tất cả quyền được bảo lưu. | Bài thực hành ASP.NET Core MVC</p>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

@@ -1,0 +1,189 @@
+﻿@model WebsiteBanHang.Models.Product
+@{
+    ViewData["Title"] = $"Chi tiết - {Model.Name}";
+}
+
+<a asp-action="Index" class="btn btn-outline back-button">
+    <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+</a>
+
+<div class="product-detail">
+    <div class="detail-grid">
+        <div>
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Name"
+                     class="detail-image"
+                     width="700" height="700" />
+            }
+            else
+            {
+                <div class="no-image-large">
+                    <i class="fa-solid fa-image"></i>
+                </div>
+            }
+        </div>
+
+        <div class="detail-info">
+            <h2>@Model.Name</h2>
+
+            <div class="detail-price">
+                @Model.Price.ToString("N0") VNĐ
+            </div>
+
+            @if (Model.Category != null)
+            {
+                <div class="detail-category">
+                    <i class="fa-solid fa-tag"></i> Danh mục: <strong>@Model.Category.Name</strong>
+                </div>
+            }
+
+            <div class="detail-description">
+                <h3>Mô tả sản phẩm</h3>
+                <p>@Model.Description</p>
+            </div>
+
+            <div class="detail-actions">
+                <form asp-controller="ShoppingCart" asp-action="AddToCart" method="post" class="add-cart-form-detail">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div class="detail-qty">
+                        <label>Số lượng:</label>
+                        <div class="qty-control">
+                            <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="99" class="qty-input" id="detailQty" />
+                            <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-cart-detail">
+                        <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ hàng
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn btn-outline">
+                    <i class="fa-solid fa-store"></i> Tiếp tục mua sắm
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function changeQty(delta) {
+            const input = document.getElementById("detailQty");
+            let val = parseInt(input.value) + delta;
+            if (val < 1) val = 1;
+            if (val > 99) val = 99;
+            input.value = val;
+        }
+    </script>
+}
+
+@section Styles {
+    <style>
+        .detail-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .detail-qty {
+            margin-bottom: 10px;
+        }
+
+        .detail-qty label {
+            font-weight: 600;
+            color: var(--secondary-color, #2c3e50);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            width: fit-content;
+        }
+
+        .qty-btn {
+            width: 36px;
+            height: 38px;
+            border: none;
+            background: #f8f9fa;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--secondary-color, #2c3e50);
+            transition: background 0.2s;
+        }
+
+        .qty-btn:hover {
+            background: #e9ecef;
+        }
+
+        .qty-input {
+            width: 55px;
+            height: 38px;
+            border: none;
+            border-left: 2px solid #e0e0e0;
+            border-right: 2px solid #e0e0e0;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        .qty-input::-webkit-inner-spin-button,
+        .qty-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .btn-cart-detail {
+            background: var(--primary-color, #e74c3c);
+            color: #fff;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cart-detail:hover {
+            background: var(--primary-dark, #c0392b);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            color: var(--secondary-color, #2c3e50);
+            border: 2px solid #ccc;
+            padding: 14px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-outline:hover {
+            background: #f0f0f0;
+            border-color: #999;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+    </style>
+}

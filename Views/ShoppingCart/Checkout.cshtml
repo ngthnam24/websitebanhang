@@ -1,0 +1,60 @@
+﻿@model WebsiteBanHang.Models.ShoppingCart
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="checkout-container">
+    <h1 style="text-align:center;margin-bottom:25px;"><i class="fa-solid fa-credit-card" style="color:#27ae60;"></i> Thanh toán</h1>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div style="background:#fde8e8;color:#c0392b;padding:12px;border-radius:8px;margin-bottom:20px;text-align:center;">@TempData["ErrorMessage"]</div>
+    }
+
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:25px;">
+        <div style="background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.1);padding:30px;">
+            <h3 style="margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #f0f0f0;"><i class="fa-solid fa-truck-fast" style="color:#e74c3c;"></i> Thông tin giao hàng</h3>
+            <form asp-action="PlaceOrder" method="post">
+                @Html.AntiForgeryToken()
+                <div style="margin-bottom:18px;">
+                    <label style="font-weight:600;display:block;margin-bottom:6px;"><i class="fa-solid fa-location-dot" style="color:#e74c3c;"></i> Địa chỉ giao hàng *</label>
+                    <textarea name="shippingAddress" rows="3" style="width:100%;padding:11px;border:2px solid #e0e0e0;border-radius:8px;font-size:0.95rem;" placeholder="Nhập địa chỉ đầy đủ..." required></textarea>
+                </div>
+                <div style="margin-bottom:18px;">
+                    <label style="font-weight:600;display:block;margin-bottom:6px;"><i class="fa-solid fa-phone" style="color:#e74c3c;"></i> Số điện thoại *</label>
+                    <input type="tel" name="phoneNumber" style="width:100%;padding:11px;border:2px solid #e0e0e0;border-radius:8px;font-size:0.95rem;" placeholder="Nhập số điện thoại" required />
+                </div>
+                <div style="margin-bottom:18px;">
+                    <label style="font-weight:600;display:block;margin-bottom:6px;"><i class="fa-solid fa-note-sticky" style="color:#e74c3c;"></i> Ghi chú</label>
+                    <textarea name="notes" rows="2" style="width:100%;padding:11px;border:2px solid #e0e0e0;border-radius:8px;font-size:0.95rem;" placeholder="Ghi chú thêm (không bắt buộc)"></textarea>
+                </div>
+                <div style="display:flex;gap:15px;margin-top:25px;">
+                    <a asp-action="Index" style="background:#fff;color:#2c3e50;border:2px solid #ccc;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Quay lại</a>
+                    <button type="submit" style="flex:1;background:#27ae60;color:#fff;border:none;padding:12px 24px;border-radius:8px;font-size:0.95rem;font-weight:600;cursor:pointer;">Xác nhận đặt hàng</button>
+                </div>
+            </form>
+        </div>
+
+        <div style="background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.1);padding:30px;">
+            <h3 style="margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #f0f0f0;"><i class="fa-solid fa-receipt" style="color:#e74c3c;"></i> Tóm tắt đơn hàng</h3>
+            @foreach (var item in Model.Items)
+            {
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f0;">
+                    <img src="@item.ImageUrl" alt="@item.Name" style="width:55px;height:55px;object-fit:cover;border-radius:8px;" />
+                    <div style="flex:1;"><strong>@item.Name</strong><br/><span style="font-size:0.8rem;color:#7f8c8d;">SL: @item.Quantity</span></div>
+                    <div style="font-weight:600;color:#e74c3c;">@item.Total.ToString("N0") đ</div>
+                </div>
+            }
+            <div style="border-top:2px solid #eee;padding-top:15px;margin-top:10px;">
+                <div style="display:flex;justify-content:space-between;padding:8px 0;color:#7f8c8d;"><span>Tạm tính:</span><span>@Model.TotalPrice.ToString("N0") đ</span></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;color:#7f8c8d;"><span>Phí vận chuyển:</span><span style="color:#27ae60;">Miễn phí</span></div>
+                <div style="display:flex;justify-content:space-between;padding:12px 0 0;border-top:2px solid #eee;margin-top:8px;font-size:1.2rem;font-weight:700;color:#e74c3c;"><span>Tổng cộng:</span><span>@Model.TotalPrice.ToString("N0") đ</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .checkout-container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+    @@media (max-width: 768px) { .checkout-container > div:last-child { grid-template-columns: 1fr; } }
+</style>

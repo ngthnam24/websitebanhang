@@ -1,0 +1,66 @@
+@model IEnumerable<WebsiteBanHang.Models.Category>
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+}
+
+<div class="table-container">
+    <div class="table-header">
+        <h2><i class="fa-solid fa-tags"></i> Danh sách danh mục</h2>
+        <a asp-action="Add" class="btn btn-success">
+            <i class="fa-solid fa-plus"></i> Thêm danh mục mới
+        </a>
+    </div>
+
+    <!-- Thông báo -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="margin: 15px;">
+            <i class="fa-solid fa-circle-check"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 60px;">STT</th>
+                <th>Tên danh mục</th>
+                <th style="width: 160px;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                int stt = 1;
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td>@stt</td>
+                        <td><strong>@category.Name</strong></td>
+                        <td>
+                            <div class="action-links">
+                                <a asp-action="Update" asp-route-id="@category.Id"
+                                   class="btn btn-warning btn-sm" title="Sửa">
+                                    <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@category.Id"
+                                   class="btn btn-danger btn-sm" title="Xóa">
+                                    <i class="fa-solid fa-trash"></i> Xóa
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    stt++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" style="text-align: center; padding: 30px; color: #7f8c8d;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        Chưa có danh mục nào. Hãy thêm danh mục mới!
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

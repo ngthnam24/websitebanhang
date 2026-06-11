@@ -1,0 +1,118 @@
+﻿@model IEnumerable<WebsiteBanHang.Models.Product>
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="main-content">
+    <h2 class="section-title">
+        <i class="fa-solid fa-bag-shopping"></i> Sản phẩm mới nhất
+    </h2>
+
+    <div class="product-grid">
+        @foreach (var product in Model)
+        {
+            <div class="product-card">
+                <a asp-action="ChiTietSanPham" asp-route-id="@product.Id">
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                        <img src="@product.ImageUrl" alt="@product.Name"
+                             class="product-image" loading="lazy"
+                             width="700" height="700" />
+                    }
+                    else
+                    {
+                        <div class="no-image">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                    }
+                </a>
+
+                <div class="product-info">
+                    <div class="product-name">@product.Name</div>
+
+                    @if (product.Category != null)
+                    {
+                        <div class="product-category">
+                            <i class="fa-solid fa-tag"></i> @product.Category.Name
+                        </div>
+                    }
+
+                    <div class="product-description">
+                        @(product.Description?.Length > 100
+                            ? product.Description.Substring(0, 100) + "..."
+                            : product.Description)
+                    </div>
+
+                    <div class="product-price">
+                        @product.Price.ToString("N0") VNĐ
+                    </div>
+
+                    <div class="product-actions">
+                        <a asp-action="ChiTietSanPham" asp-route-id="@product.Id" class="btn btn-outline-sm">
+                            <i class="fa-solid fa-eye"></i> Chi tiết
+                        </a>
+                        <form asp-controller="ShoppingCart" asp-action="AddToCart" method="post" class="add-cart-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="quantity" value="1" />
+                            <button type="submit" class="btn btn-cart">
+                                <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-cart {
+            background: var(--primary-color, #e74c3c);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-cart:hover {
+            background: var(--primary-dark, #c0392b);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-sm {
+            background: #fff;
+            color: var(--secondary-color, #2c3e50);
+            border: 2px solid #ccc;
+            padding: 8px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-outline-sm:hover {
+            background: #f0f0f0;
+            border-color: #999;
+        }
+
+        .add-cart-form {
+            display: inline;
+        }
+    </style>
+}

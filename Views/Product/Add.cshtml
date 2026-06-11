@@ -1,0 +1,173 @@
+@model WebsiteBanHang.Models.Product
+@{
+    ViewData["Title"] = "Thêm sản phẩm mới";
+}
+
+<a asp-action="Index" class="btn btn-outline back-button">
+    <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+</a>
+
+<div class="form-container">
+    <h2><i class="fa-solid fa-plus-circle"></i> Thêm sản phẩm mới</h2>
+
+    <!-- Hiển thị lỗi validation tổng hợp -->
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="validation-summary">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <strong>Vui lòng sửa các lỗi bên dưới.</strong>
+        </div>
+    }
+
+    <form asp-action="Add" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <!-- Tên sản phẩm -->
+        <div class="form-group">
+            <label asp-for="Name">Tên sản phẩm <span class="required">*</span></label>
+            <input asp-for="Name" class="form-control" placeholder="Nhập tên sản phẩm..." />
+            <span asp-validation-for="Name" class="validation-error"></span>
+        </div>
+
+        <!-- Giá sản phẩm - VNĐ, tối đa 1000 tỉ -->
+        <div class="form-group">
+            <label asp-for="Price">Giá (VNĐ) <span class="required">*</span></label>
+            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01"
+                   max="999999999999" placeholder="Nhập giá sản phẩm (VNĐ)..." />
+            <span asp-validation-for="Price" class="validation-error"></span>
+            <div class="form-text">
+                <i class="fa-solid fa-info-circle"></i> Đơn vị: VNĐ. Tối đa: @ViewBag.MaxPrice?.ToString("N0") VNĐ (dưới 1.000 tỉ VNĐ).
+                @if (ViewBag.MaxPrice != null)
+                {
+                    <span>Nếu nhập trên @(((decimal)ViewBag.MaxPrice).ToString("N0")) VNĐ, giao dịch sẽ bị chặn!</span>
+                }
+            </div>
+        </div>
+
+        <!-- Mô tả -->
+        <div class="form-group">
+            <label asp-for="Description">Mô tả</label>
+            <textarea asp-for="Description" class="form-control"
+                      placeholder="Nhập mô tả chi tiết về sản phẩm..."></textarea>
+            <span asp-validation-for="Description" class="validation-error"></span>
+        </div>
+
+        <!-- Danh mục -->
+        <div class="form-group">
+            <label asp-for="CategoryId">Danh mục <span class="required">*</span></label>
+            <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.Categories">
+                <option value="">-- Chọn danh mục --</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="validation-error"></span>
+        </div>
+
+        <!-- ====== ẢNH SẢN PHẨM: 2 LỰA CHỌN (Upload file / Nhập link URL) ====== -->
+        <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+                <span>Ảnh sản phẩm</span>
+                <span style="display: flex; gap: 5px; font-weight: normal; font-size: 0.85rem;">
+                    <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                        <input type="radio" name="imageMode" value="upload" checked
+                               onchange="toggleImageMode()" />
+                        <i class="fa-solid fa-upload"></i> Upload file
+                    </label>
+                    <label style="cursor: pointer; display: flex; align-items: center; gap: 4px; margin-left: 10px;">
+                        <input type="radio" name="imageMode" value="url"
+                               onchange="toggleImageMode()" />
+                        <i class="fa-solid fa-link"></i> Nhập link URL
+                    </label>
+                </span>
+            </label>
+
+            <!-- Option 1: Upload file -->
+            <div id="uploadSection">
+                <input type="file" id="imageFile" name="imageFile" class="form-control"
+                       accept="image/*" />
+                <div id="uploadPreview" style="margin-top: 8px;"></div>
+                <div class="form-text">
+                    <i class="fa-solid fa-info-circle"></i> Kích thước chuẩn: 700x700px. Hỗ trợ: JPG, PNG, GIF, WebP.
+                </div>
+            </div>
+
+            <!-- Option 2: Nhập link URL -->
+            <div id="urlSection" style="display: none;">
+                <input type="text" id="imageUrl" name="imageUrl" class="form-control"
+                       placeholder="https://example.com/images/san-pham.jpg" />
+                <div id="urlPreview" style="margin-top: 8px;"></div>
+                <div class="form-text">
+                    <i class="fa-solid fa-info-circle"></i> Dán link ảnh từ internet (VD: ảnh từ Google, Facebook, Imgur...).
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút submit -->
+        <div style="margin-top: 25px; display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-success">
+                <i class="fa-solid fa-plus"></i> Thêm sản phẩm
+            </button>
+            <a asp-action="Index" class="btn btn-outline">Hủy</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle giữa upload file và nhập link URL
+        function toggleImageMode() {
+            var mode = document.querySelector('input[name="imageMode"]:checked').value;
+            document.getElementById('uploadSection').style.display = (mode === 'upload') ? 'block' : 'none';
+            document.getElementById('urlSection').style.display = (mode === 'url') ? 'block' : 'none';
+            // Xóa preview cũ
+            document.getElementById('uploadPreview').innerHTML = '';
+            document.getElementById('urlPreview').innerHTML = '';
+            // Xóa giá trị của mode không dùng
+            if (mode === 'upload') {
+                document.getElementById('imageUrl').value = '';
+            } else {
+                document.getElementById('imageFile').value = '';
+            }
+        }
+
+        // Validate giá
+        document.querySelector('form').addEventListener('submit', function(e) {
+            var priceInput = document.querySelector('#Price');
+            var price = parseFloat(priceInput.value);
+            if (price > 999999999999) {
+                e.preventDefault();
+                alert('Gia san pham khong duoc vuot qua 999.999.999.999 VND (duoi 1.000 ti VND).');
+                priceInput.focus();
+            }
+        });
+
+        // Preview ảnh upload
+        document.getElementById('imageFile').addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            var preview = document.getElementById('uploadPreview');
+            preview.innerHTML = '';
+            if (file) {
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File anh qua lon. Vui long chon anh duoi 10MB.');
+                    this.value = '';
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    preview.innerHTML = '<img src="' + ev.target.result + '" style="max-width:200px;max-height:200px;border-radius:8px;border:2px solid #27ae60;" />'
+                        + '<span style="color:#27ae60;margin-left:10px;"><i class="fa-solid fa-check"></i> ' + file.name + '</span>';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Preview ảnh từ URL
+        document.getElementById('imageUrl').addEventListener('input', function(e) {
+            var url = e.target.value.trim();
+            var preview = document.getElementById('urlPreview');
+            preview.innerHTML = '';
+            if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                preview.innerHTML = '<img src="' + url + '" style="max-width:200px;max-height:200px;border-radius:8px;border:2px solid #0984e3;"'
+                    + ' onerror="this.parentElement.innerHTML=\'<span style=color:#e74c3c;><i class=fa-solid fa-exclamation-triangle></i> Khong the tai anh tu link nay</span>\'" />';
+            }
+        });
+    </script>
+}

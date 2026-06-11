@@ -1,0 +1,101 @@
+@model WebsiteBanHang.Models.User
+
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fa-solid fa-user-plus auth-icon"></i>
+            <h2>Đăng ký tài khoản</h2>
+            <p>Tạo tài khoản mới để mua sắm tại Giày Dép Store</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Vui lòng kiểm tra lại thông tin bên dưới.</span>
+            </div>
+        }
+
+        <form asp-action="Register" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label asp-for="FullName">
+                    <i class="fa-solid fa-user"></i> Họ và tên <span class="required">*</span>
+                </label>
+                <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên của bạn" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email">
+                    <i class="fa-solid fa-envelope"></i> Email <span class="required">*</span>
+                </label>
+                <input asp-for="Email" class="form-control" type="text" placeholder="Nhập địa chỉ email (vd: ten@gmail.com)" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+                <small class="form-hint">
+                    <i class="fa-solid fa-info-circle"></i> Email phải đúng định dạng, không có dấu . thừa (vd: ten@gmail.com)
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password">
+                    <i class="fa-solid fa-lock"></i> Mật khẩu <span class="required">*</span>
+                </label>
+                <input asp-for="Password" class="form-control" type="password" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">
+                    <i class="fa-solid fa-lock"></i> Xác nhận mật khẩu <span class="required">*</span>
+                </label>
+                <input type="password" name="confirmPassword" id="confirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" />
+                <span class="text-danger">@Html.ValidationMessage("confirmPassword")</span>
+            </div>
+
+            <button type="submit" class="btn btn-auth">
+                <i class="fa-solid fa-user-plus"></i> Đăng ký
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Đã có tài khoản? <a asp-action="Login" asp-controller="Account">Đăng nhập ngay</a></p>
+            <p><a asp-action="Index" asp-controller="Home"><i class="fa-solid fa-arrow-left"></i> Về trang chủ</a></p>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .auth-container { display: flex; justify-content: center; align-items: center; min-height: 70vh; padding: 30px 20px; }
+        .auth-card { background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); width: 100%; max-width: 480px; padding: 40px 35px; }
+        .auth-header { text-align: center; margin-bottom: 30px; }
+        .auth-icon { font-size: 3rem; color: #e74c3c; margin-bottom: 10px; }
+        .auth-header h2 { font-size: 1.6rem; color: #2c3e50; margin-bottom: 5px; }
+        .auth-header p { color: #7f8c8d; font-size: 0.95rem; }
+        .alert { padding: 12px 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .alert-danger { background: #fde8e8; color: #c0392b; border: 1px solid #f5c6cb; }
+        .auth-form .form-group { margin-bottom: 18px; }
+        .auth-form label { display: block; font-weight: 600; color: #2c3e50; margin-bottom: 6px; font-size: 0.9rem; }
+        .auth-form label i { width: 18px; color: #e74c3c; }
+        .required { color: #e74c3c; }
+        .auth-form .form-control { width: 100%; padding: 11px 14px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 0.95rem; transition: border-color 0.3s, box-shadow 0.3s; outline: none; }
+        .auth-form .form-control:focus { border-color: #e74c3c; box-shadow: 0 0 0 3px rgba(231,76,60,0.15); }
+        .auth-form .form-control::placeholder { color: #b0b0b0; }
+        .form-hint { display: block; margin-top: 4px; font-size: 0.8rem; color: #888; }
+        .text-danger { color: #e74c3c; font-size: 0.82rem; margin-top: 3px; display: block; }
+        .btn-auth { width: 100%; padding: 13px; background: #e74c3c; color: #fff; border: none; border-radius: 8px; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: background 0.3s, transform 0.15s; margin-top: 5px; }
+        .btn-auth:hover { background: #c0392b; transform: translateY(-1px); }
+        .btn-auth:active { transform: translateY(0); }
+        .btn-auth i { margin-right: 6px; }
+        .auth-footer { text-align: center; margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee; }
+        .auth-footer p { margin-bottom: 8px; font-size: 0.9rem; color: #7f8c8d; }
+        .auth-footer a { color: #e74c3c; text-decoration: none; font-weight: 600; transition: color 0.3s; }
+        .auth-footer a:hover { color: #c0392b; text-decoration: underline; }
+    </style>
+}

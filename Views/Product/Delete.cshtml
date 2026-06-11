@@ -1,0 +1,48 @@
+@model WebsiteBanHang.Models.Product
+@{
+    ViewData["Title"] = $"Xóa - {Model.Name}";
+}
+
+<a asp-action="Index" class="btn btn-outline back-button">
+    <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+</a>
+
+<div class="form-container" style="text-align: center; max-width: 500px;">
+    <div style="font-size: 4rem; color: #e74c3c; margin-bottom: 15px;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+
+    <h2 style="border-bottom: none; color: #e74c3c;">Xác nhận xóa sản phẩm</h2>
+
+    <p style="font-size: 1.1rem; margin: 20px 0;">
+        Bạn có chắc chắn muốn xóa sản phẩm
+        <strong>"@Model.Name"</strong> không?
+    </p>
+
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <div style="margin-bottom: 20px;">
+            <img src="@Model.ImageUrl" alt="@Model.Name"
+                 style="max-width: 250px; border-radius: 8px; object-fit: cover;"
+                 width="250" height="250"
+                 onerror="this.style.display='none';" />
+        </div>
+    }
+
+    <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 20px; text-align: left;">
+        <i class="fa-solid fa-info-circle"></i>
+        <strong>Lưu ý:</strong> Hành động này không thể hoàn tác. Ảnh của sản phẩm cũng sẽ bị xóa.
+    </div>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button type="submit" class="btn btn-danger">
+                <i class="fa-solid fa-trash"></i> Xác nhận xóa
+            </button>
+            <a asp-action="Index" class="btn btn-outline">Hủy bỏ</a>
+        </div>
+    </form>
+</div>

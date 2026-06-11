@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Truy cập bị từ chối";
+}
+
+<div class="auth-container">
+    <div class="auth-card" style="text-align: center;">
+        <div style="font-size: 5rem; color: #e74c3c; margin-bottom: 15px;">
+            <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2 style="color: #2c3e50; margin-bottom: 10px;">Truy cập bị từ chối</h2>
+        <p style="color: #7f8c8d; margin-bottom: 25px; font-size: 1rem;">
+            Bạn không có quyền truy cập vào trang này. Vui lòng đăng nhập để tiếp tục.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a asp-action="Login" asp-controller="Account" class="btn-auth" style="width: auto; padding: 10px 25px; text-decoration: none;">
+                <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+            </a>
+            <a asp-action="Index" asp-controller="Home" class="btn-auth" style="width: auto; padding: 10px 25px; text-decoration: none; background: #2c3e50;">
+                <i class="fa-solid fa-house"></i> Về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            padding: 30px 20px;
+        }
+
+        .auth-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 35px;
+        }
+
+        .btn-auth {
+            padding: 13px 20px;
+            background: var(--primary-color, #e74c3c);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.15s;
+        }
+
+        .btn-auth:hover {
+            background: var(--primary-dark, #c0392b);
+            transform: translateY(-1px);
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .btn-auth i {
+            margin-right: 6px;
+        }
+    </style>
+}

@@ -1,0 +1,127 @@
+﻿@model WebsiteBanHang.Models.ShoppingCart
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+}
+
+<div class="cart-container">
+    <div class="cart-header">
+        <h1><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng của bạn</h1>
+        <p>Bạn đang có <strong>@Model.TotalItems</strong> sản phẩm trong giỏ hàng</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> <span>@TempData["SuccessMessage"]</span></div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> <span>@TempData["ErrorMessage"]</span></div>
+    }
+
+    @if (!Model.Items.Any())
+    {
+        <div class="cart-empty">
+            <i class="fa-solid fa-cart-shopping cart-empty-icon"></i>
+            <h2>Giỏ hàng trống</h2>
+            <p>Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary"><i class="fa-solid fa-store"></i> Tiếp tục mua sắm</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-table-wrapper">
+            <table class="cart-table">
+                <thead>
+                    <tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="cart-product">
+                                <img src="@item.ImageUrl" alt="@item.Name" class="cart-product-img" onerror="this.src=''/images/no-image.png''" />
+                                <strong>@item.Name</strong>
+                            </td>
+                            <td class="cart-price">@item.Price.ToString("N0") đ</td>
+                            <td>
+                                <form asp-action="UpdateQuantity" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="qty-input" onchange="this.form.submit()" />
+                                </form>
+                            </td>
+                            <td class="cart-total">@item.Total.ToString("N0") đ</td>
+                            <td>
+                                <form asp-action="RemoveFromCart" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <button type="submit" class="btn btn-remove"><i class="fa-solid fa-trash-can"></i> Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cart-summary">
+            <div>
+                <form asp-action="ClearCart" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i> Xóa toàn bộ</button>
+                </form>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm</a>
+            </div>
+            <div class="cart-summary-right">
+                <div class="cart-totals">
+                    <div class="cart-total-row"><span>Tạm tính:</span> <span>@Model.TotalPrice.ToString("N0") đ</span></div>
+                    <div class="cart-total-final"><span>Tổng cộng:</span> <span>@Model.TotalPrice.ToString("N0") đ</span></div>
+                </div>
+                <a asp-action="Checkout" class="btn btn-checkout"><i class="fa-solid fa-credit-card"></i> Thanh toán</a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .cart-container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .cart-header { text-align: center; margin-bottom: 25px; }
+        .cart-header h1 { color: #2c3e50; font-size: 1.8rem; }
+        .cart-header h1 i { color: #e74c3c; margin-right: 8px; }
+        .cart-empty { text-align: center; padding: 60px 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .cart-empty-icon { font-size: 5rem; color: #ccc; margin-bottom: 15px; }
+        .cart-empty h2 { color: #2c3e50; margin-bottom: 8px; }
+        .cart-empty p { color: #7f8c8d; margin-bottom: 20px; }
+        .cart-table-wrapper { overflow-x: auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        .cart-table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        .cart-table thead { background: #f8f9fa; border-bottom: 2px solid #eee; }
+        .cart-table th { padding: 15px 12px; text-align: left; font-weight: 600; color: #2c3e50; font-size: 0.9rem; }
+        .cart-table td { padding: 15px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+        .cart-product { display: flex; align-items: center; gap: 12px; }
+        .cart-product-img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+        .cart-price, .cart-total { font-weight: 600; color: #2c3e50; white-space: nowrap; }
+        .cart-total { color: #e74c3c; font-size: 1.05rem; }
+        .qty-input { width: 55px; padding: 6px; border: 2px solid #e0e0e0; border-radius: 6px; text-align: center; font-size: 0.9rem; font-weight: 600; }
+        .alert { padding: 12px 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .alert-danger { background: #fde8e8; color: #c0392b; border: 1px solid #f5c6cb; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.3s; }
+        .btn-primary { background: #e74c3c; color: #fff; }
+        .btn-primary:hover { background: #c0392b; }
+        .btn-checkout { background: #27ae60; color: #fff; padding: 14px 30px; font-size: 1.05rem; }
+        .btn-checkout:hover { background: #219a52; }
+        .btn-remove { background: transparent; color: #e74c3c; padding: 6px 10px; border: 1px solid #f5c6cb; }
+        .btn-remove:hover { background: #fde8e8; }
+        .btn-outline-danger { background: #fff; color: #e74c3c; border: 2px solid #e74c3c; }
+        .btn-outline-danger:hover { background: #e74c3c; color: #fff; }
+        .btn-outline-secondary { background: #fff; color: #2c3e50; border: 2px solid #ccc; }
+        .btn-outline-secondary:hover { background: #f0f0f0; }
+        .cart-summary { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+        .cart-summary-right { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 25px; min-width: 300px; }
+        .cart-totals { margin-bottom: 20px; }
+        .cart-total-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.95rem; color: #7f8c8d; }
+        .cart-total-final { border-top: 2px solid #eee; padding-top: 12px; font-size: 1.2rem; font-weight: 700; color: #e74c3c; }
+        @@media (max-width: 768px) { .cart-summary { flex-direction: column; } .cart-summary-right { width: 100%; min-width: auto; } }
+    </style>
+}

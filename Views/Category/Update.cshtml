@@ -1,0 +1,39 @@
+@model WebsiteBanHang.Models.Category
+@{
+    ViewData["Title"] = $"Chỉnh sửa - {Model.Name}";
+}
+
+<a asp-action="Index" class="btn btn-outline back-button">
+    <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+</a>
+
+<div class="form-container">
+    <h2><i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa danh mục</h2>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="validation-summary">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <strong>Vui lòng sửa các lỗi bên dưới.</strong>
+        </div>
+    }
+
+    <form asp-action="Update" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group">
+            <label asp-for="Name">Tên danh mục <span class="required">*</span></label>
+            <input asp-for="Name" class="form-control"
+                   placeholder="Nhập tên danh mục..." />
+            <span asp-validation-for="Name" class="validation-error"></span>
+        </div>
+
+        <div style="margin-top: 25px; display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-warning">
+                <i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
+            </button>
+            <a asp-action="Index" class="btn btn-outline">Hủy</a>
+        </div>
+    </form>
+</div>

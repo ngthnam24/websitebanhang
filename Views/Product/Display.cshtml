@@ -1,0 +1,73 @@
+@model WebsiteBanHang.Models.Product
+@{
+    ViewData["Title"] = $"Chi tiết - {Model.Name}";
+}
+
+<a asp-action="Index" class="btn btn-outline back-button">
+    <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+</a>
+
+<div class="product-detail">
+    <div class="detail-grid">
+        <!-- Ảnh sản phẩm kích thước 700x700 -->
+        <div>
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Name"
+                     class="detail-image"
+                     width="700" height="700"
+                     onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\'no-image-large\'><i class=\'fa-solid fa-image\'></i></div>';" />
+            }
+            else
+            {
+                <div class="no-image-large">
+                    <i class="fa-solid fa-image"></i>
+                </div>
+            }
+        </div>
+
+        <!-- Thông tin -->
+        <div class="detail-info">
+            <h2>@Model.Name</h2>
+
+            <div class="detail-price">
+                @Model.Price.ToString("N0") VNĐ
+            </div>
+
+            @if (Model.Category != null)
+            {
+                <div class="detail-category">
+                    <i class="fa-solid fa-tag"></i> Danh mục:
+                    <strong>@Model.Category.Name</strong>
+                </div>
+            }
+
+            <div class="detail-description">
+                @(Model.Description ?? "Chưa có mô tả cho sản phẩm này.")
+            </div>
+
+            <!-- Cảnh báo nếu giá trên 1000 tỉ VNĐ -->
+            @if (Model.Price > 999999999999)
+            {
+                <div class="price-warning">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <strong>⚠️ Lưu ý quan trọng:</strong> Sản phẩm này có giá trên 1.000 tỉ VNĐ.<br />
+                    Theo chính sách của cửa hàng, <strong>không thể mua các sản phẩm có giá vượt quá 1.000 tỉ VNĐ</strong>.
+                    Vui lòng liên hệ quản trị viên.
+                </div>
+            }
+
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-warning">
+                    <i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                    <i class="fa-solid fa-trash"></i> Xóa
+                </a>
+                <a asp-action="Index" class="btn btn-outline">
+                    <i class="fa-solid fa-list"></i> Danh sách
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

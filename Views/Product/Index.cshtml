@@ -1,0 +1,92 @@
+@model IEnumerable<WebsiteBanHang.Models.Product>
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+}
+
+<div class="table-container">
+    <div class="table-header">
+        <h2><i class="fa-solid fa-list-check"></i> Danh sách sản phẩm</h2>
+        <a asp-action="Add" class="btn btn-success">
+            <i class="fa-solid fa-plus"></i> Thêm sản phẩm mới
+        </a>
+    </div>
+
+    <!-- Thông báo thành công -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="margin: 15px;">
+            <i class="fa-solid fa-circle-check"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 80px;">Ảnh</th>
+                <th>Tên sản phẩm</th>
+                <th>Giá (VNĐ)</th>
+                <th>Danh mục</th>
+                <th>Mô tả</th>
+                <th style="width: 200px;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name"
+                                     class="product-thumb"
+                                     width="70" height="70"
+                                     onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\'no-thumb\'><i class=\'fa-solid fa-image\'></i></div>';" />
+                            }
+                            else
+                            {
+                                <div class="no-thumb">
+                                    <i class="fa-solid fa-image"></i>
+                                </div>
+                            }
+                        </td>
+                        <td><strong>@product.Name</strong></td>
+                        <td><strong style="color:#e74c3c;">@product.Price.ToString("N0")</strong></td>
+                        <td>@(product.Category?.Name ?? "Chưa phân loại")</td>
+                        <td>
+                            @(product.Description?.Length > 60
+                                ? product.Description.Substring(0, 60) + "..."
+                                : product.Description)
+                        </td>
+                        <td>
+                            <div class="action-links">
+                                <a asp-action="Display" asp-route-id="@product.Id"
+                                   class="btn btn-outline btn-sm" title="Xem chi tiết">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <a asp-action="Update" asp-route-id="@product.Id"
+                                   class="btn btn-warning btn-sm" title="Sửa">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@product.Id"
+                                   class="btn btn-danger btn-sm" title="Xóa">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 30px; color: #7f8c8d;">
+                        <i class="fa-solid fa-box-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        Chưa có sản phẩm nào. Hãy thêm sản phẩm mới!
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
